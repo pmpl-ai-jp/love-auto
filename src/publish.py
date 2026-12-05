@@ -4,7 +4,7 @@ from .common import load, now, iter_posts, save_post, killed, scrub
 
 S = load("config/settings.yaml")
 TH = "https://graph.threads.net/v1.0"
-SLOTS = {"threads": [7, 12, 21]}   # 公開時刻（JST）。朝・昼・夜。反応を見て、あとで時刻を調整する
+SLOTS = {"threads": [7, 12, 18, 21]}   # 公開時刻（JST）。朝は「今日の相性ベスト3」、昼・夕方・夜は本編。反応を見て、あとで時刻を調整する
 
 def post_threads(text, topic=""):
     """Threadsに投稿する。トピックを付けて失敗したときは、付けずにもう一度試す"""
