@@ -38,9 +38,11 @@ def main():
         due = [h for h in slots if h <= t.hour]                 # もう時刻を過ぎた枠の数
         posts = [p for _, p in iter_posts() if p["kind"] == kind]
         done = sum(1 for p in posts if p.get("status") == "published" and str(p.get("published_at", "")).startswith(today))
-        yday = (t.date() - datetime.timedelta(days=1)).isoformat()      # 昨日、時刻が来たのに出せなかった分は、今日の枠に足す（1日だけ繰り越し）
-        carry = max(0, len(slots) - sum(1 for p in posts if p.get("status") == "published" and str(p.get("published_at", "")).startswith(yday)))
+        yday = (t.date() - datetime.timedelta(days=1)).isoformat()      # 昨日作られて、まだ出ていない分だけを、今日の枠に足す（1日だけ繰り越し）
+        carry = sum(1 for p in posts if p.get("status") == "approved" and str(p.get("created", "")).startswith(yday))
         if done >= len(due) + carry: continue
+        last = max((str(p.get("published_at")) for p in posts if p.get("status") == "published" and p.get("published_at")), default=None)
+        if last and (t - datetime.datetime.fromisoformat(last)).total_seconds() < 3600: continue   # 前の公開から1時間あける（同じ時台にまとめて出さない）
         for path, post in iter_posts():
             if post["kind"] == kind and post["status"] == "approved" and yday <= post["created"][:10] <= today:   # 昨日と今日の分だけ（確認のために公開を止めていた間の古い投稿は、まとめて出さない）
                 try:
