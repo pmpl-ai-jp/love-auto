@@ -1,0 +1,48 @@
+# 投稿スケジュール（JST）
+timezone: Asia/Tokyo
+# 最初は false。最初の数本を queue/ で読んで問題なければ true にする（false の間は、作るだけで公開しない）
+auto_publish: false
+threads_per_day: 3   # Threadsは1日3本（朝7時台・昼12時台・夜21時台）。時刻は src/publish.py の SLOTS
+# Threadsのトピックタグ（種類ごと。空にするとタグなし）
+threads_topics:
+  zodiac: "星座"
+  blood: "血液型"
+  mbti: "性格診断"
+persona: >
+  恋愛の相性を、星座・血液型・16タイプ診断で、やさしく楽しく読み解くアカウント。
+  占いは遊びの読み物として届ける。当たる・当たらないは言わず、
+  「こうするともっと仲良くなれるかも」という小さなヒントで背中を押す。
+reader: >
+  気になる人や恋人との関係が気になる、恋愛が好きな人。占いは娯楽として楽しむ人。
+# 相性の出し方。種類ごとに、組み合わせを出し切るまで連続して出す（rounds は、その種類を何周するか）
+# 星座=78通り、血液型=10通り、16タイプ=136通り。1周ごとに場面が変わるので、同じ組み合わせでも文章が変わる
+love:
+  kinds:
+    - {kind: zodiac, rounds: 1}
+    - {kind: blood, rounds: 2}
+    - {kind: mbti, rounds: 1}
+models:
+  writer: claude-haiku-5-5      # 執筆。文章の質を上げたいときは claude-sonnet-5-5（費用は約20倍）
+  light: claude-haiku-5-5       # 返信
+  checker: claude-haiku-5-5     # 内容チェック
+providers:
+  claude-: anthropic
+  gemini-: google
+# 料金（USD / 100万トークン）。変わったら更新する（費用の記録に使う）
+prices:
+  claude-sonnet-5-5: { in: 2.00, out: 10.00 }
+  claude-haiku-5-5: { in: 0.10, out: 0.50 }
+  gemini-2.5-flash-lite: { in: 0.10, out: 0.40 }
+  gemini-2.5-flash: { in: 0.30, out: 2.50 }
+usd_jpy: 180
+monthly_budget_jpy: 300
+budget_stop: false   # true にすると、上限で自動停止する。false は記録だけ
+reply_per_day: 20
+# 分析（種類ごとの成績）。投稿数がこの数に届かない種類は、成績を使わない
+analysis_min_posts: 10
+# 立ち上げ期間（最初の生成から自動で数える）。期間中は返信を少なめにする
+warmup:
+  days: 14
+  reply_per_day: 10
+# コードの共通部分が読むので残す（Instagramは使わない）
+ig_graph_base: "https://graph.facebook.com/v21.0"
