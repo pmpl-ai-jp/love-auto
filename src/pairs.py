@@ -41,9 +41,22 @@ TYPES16 = ["INTJ", "INTP", "ENTJ", "ENTP", "INFJ", "INFP", "ENFJ", "ENFP",
 
 KIND_NAME = {"zodiac": "星座", "blood": "血液型", "mbti": "16タイプ診断"}
 
-# 星座の記号（表示用。本文では、名前の前に付けて使う）
+# 表示用の記号（本文では、名前の前に付けて使う。管理用の名前は変えない）
 ZODIAC_SYMBOLS = {"牡羊座": "♈", "牡牛座": "♉", "双子座": "♊", "蟹座": "♋", "獅子座": "♌", "乙女座": "♍",
                   "天秤座": "♎", "蠍座": "♏", "射手座": "♐", "山羊座": "♑", "水瓶座": "♒", "魚座": "♓"}
+BLOOD_SYMBOLS = {"A型": "🅰️", "B型": "🅱️", "O型": "🅾️", "AB型": "🆎"}
+# 16タイプの色分け（NT=紫、NF=緑、SJ=青、SP=黄）
+TYPE16_COLORS = {
+    "INTJ": "🟣", "INTP": "🟣", "ENTJ": "🟣", "ENTP": "🟣",
+    "INFJ": "🟢", "INFP": "🟢", "ENFJ": "🟢", "ENFP": "🟢",
+    "ISTJ": "🔵", "ISFJ": "🔵", "ESTJ": "🔵", "ESFJ": "🔵",
+    "ISTP": "🟡", "ISFP": "🟡", "ESTP": "🟡", "ESFP": "🟡",
+}
+DISPLAY_SYMBOLS = {"zodiac": ZODIAC_SYMBOLS, "blood": BLOOD_SYMBOLS, "mbti": TYPE16_COLORS}
+
+def display_name(kind, x):
+    """本文に出す表記（記号＋名前）。管理用の名前は変えない"""
+    return DISPLAY_SYMBOLS[kind][x] + x
 
 # 恋愛の場面（友だち・仕事の場面は入れない）
 SCENES = ["片思い中", "気になり始めた頃", "初デート", "付き合いたて", "長く付き合っている",
@@ -74,6 +87,8 @@ def element_relation(a, b):
 
 def score(kind, a, b):
     """同じ組み合わせは、いつでも同じ点数（星座は元素の関係を土台にして、組み合わせごとの差をつける）"""
+    order = names(kind)
+    if order.index(a) > order.index(b): a, b = b, a   # 主役と相手が入れ替わっても、同じ組み合わせは同じ点数にする
     h = _h(f"{kind}|{a}|{b}")
     if kind == "zodiac":
         base = element_relation(a, b)[0]; spread = 6
@@ -90,7 +105,7 @@ def band(s):
 def info(item):
     """書く役に渡す材料"""
     k, a, b = item["kind"], item["a"], item["b"]; s = score(k, a, b)
-    da, db = (ZODIAC_SYMBOLS[a] + a, ZODIAC_SYMBOLS[b] + b) if k == "zodiac" else (a, b)   # 星座だけ、表示名に記号を付ける（管理用の名前は変えない）
+    da, db = display_name(k, a), display_name(k, b)
     return {"kind": k, "kind_name": KIND_NAME[k], "a": da, "b": db, "score": s, "band": band(s),
             "traits_a": traits(k, a), "traits_b": traits(k, b),
             "note": element_relation(a, b)[1] if k == "zodiac" else ""}

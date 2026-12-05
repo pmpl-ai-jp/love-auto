@@ -189,25 +189,40 @@ def style_issues(text):
 # ---------------- 今日の相性ベスト3（朝の1本） ----------------
 DAILY_TAIL = "全体で200〜300字。行数は12行まで。やさしい話し言葉で、会話するような口調。括弧書きの補足は書かない。呼びかけは「あなた」にそろえ、「みなさん」「皆さん」は使わない。最後の問いかけの文は絵文字を付けず「？」で終える。URL、ハッシュタグ、他媒体への案内は書かない。JSON: {\"text\": \"...\"}"
 
-def daily_feature():
-    """今日の主役の星座と、相性の良い相手ベスト3。主役は立ち上げ日からの日数で順に回し、相手は pairs の固定の点数表から上位3つ（本編の組み合わせの進み具合は使わない）"""
-    from .common import launch_date
-    signs = list(pairs.SIGNS)
-    star = signs[(now().date() - launch_date()).days % len(signs)]
-    scored = sorted(((pairs.score("zodiac", star, b), j, b) for j, b in enumerate(signs) if b != star), key=lambda x: (-x[0], x[1]))
-    return star, scored[:3]
+def current_main_kind():
+    """本編が今どの種類の期間か。今日の本編が作られていればその種類、まだなら次に出す組み合わせの種類"""
+    for p in sorted((ROOT / "queue").glob(f"{now():%Y%m%d}-threads-*.json")):
+        try:
+            stage = json.loads(p.read_text(encoding="utf-8")).get("stage")
+        except Exception:
+            continue
+        if stage in pairs.KIND_NAME: return stage
+    items = pairs.peek(1)
+    return items[0]["kind"] if items else "zodiac"
 
-def build_daily_prompt(star, top):
-    disp = lambda x: pairs.ZODIAC_SYMBOLS[x] + x
+def daily_feature():
+    """今日の主役と、相性の良い相手ベスト3。16タイプの期間中は16タイプ、それ以外（星座・血液型の期間中）は星座で出す。
+    主役は立ち上げ日からの日数で順に回し、相手は pairs の固定の点数表から上位3つ"""
+    from .common import launch_date
+    kind = "mbti" if current_main_kind() == "mbti" else "zodiac"
+    names = pairs.names(kind)
+    star = names[(now().date() - launch_date()).days % len(names)]
+    scored = sorted(((pairs.score(kind, star, b), j, b) for j, b in enumerate(names) if b != star), key=lambda x: (-x[0], x[1]))
+    return kind, star, scored[:3]
+
+def build_daily_prompt(kind, star, top):
+    disp = lambda x: pairs.display_name(kind, x)
+    star_label = "主役のタイプ" if kind == "mbti" else "主役の星座"
+    kind_rule = "\n- 「MBTI」とは書かず、「16タイプ診断」「タイプ」と書く。タイプ名は、ここに書いた表記のまま使う" if kind == "mbti" else ""
     lines = "\n".join(f"- ◎ {disp(b)} {sc}点 … の後に、その相手と今日やると良いことを15字ほどで一言" for sc, _j, b in top)
     p = f"""あなたは、恋愛の相性を楽しく読み解くSNSアカウントの中の人です。人物像: {S["persona"]}
 想定読者: {S["reader"]}
-今日の相性ベスト3を書く。主役の星座は「{disp(star)}」で固定。相手は、相性の点数が高い順に次の3つ（点数は仕組みが決めた固定の値なので、変えない）:
+今日の相性ベスト3を書く。{star_label}は「{disp(star)}」で固定。相手は、相性の点数が高い順に次の3つ（点数は仕組みが決めた固定の値なので、変えない）:
 {lines}
 形:
-- 1行目は「今日の相性ベスト3」
-- 2行目は「主役は{disp(star)}」
-- 空行のあと、相手3つを1行ずつ（上の形のまま。相手の表記と点数を変えない）
+- 1行目は「今日の相性ベスト3」に絵文字を添えてよい
+- 2行目は「主役は{disp(star)}」に絵文字を添えてよい
+- 空行のあと、相手3つを1行ずつ（上の形のまま。相手の表記と点数を変えない。一言コメントには絵文字を添えてよい）
 - 空行のあと、最後は読者が返信しやすい問いかけの一文で締める
 ルール:
 - 恋愛の相性だけを書く（友だち・仕事の相性は書かない）
@@ -215,13 +230,13 @@ def build_daily_prompt(star, top):
 - 人を決めつけたり見下したりしない。別れる・結婚するなど、人生の大きな決断には触れない。性的な内容は書かない
 - 占いは娯楽。「当たる」「的中」「科学的に」「証明」とは書かない
 - 体験談・読者の声・実績を作らない。数字は、指定の点数だけ
-- 「彼」「彼女」「男性」「女性」など、性別を決めつける言葉は使わない""" + style_rules()
+- 「彼」「彼女」「男性」「女性」など、性別を決めつける言葉は使わない{kind_rule}""" + style_rules()
     return p + "\nThreads用の投稿を1つ。" + DAILY_TAIL
 
-def daily_issues(text, star, top):
+def daily_issues(kind, text, star, top):
     """主役・相手・点数が指定どおりか、性別を決めつける言葉がないか（機械チェック）"""
     out = []
-    disp = lambda x: pairs.ZODIAC_SYMBOLS[x] + x
+    disp = lambda x: pairs.display_name(kind, x)
     if disp(star) not in text: out.append(f"主役の表記「{disp(star)}」が本文にない（そのまま入れる）")
     for sc, _j, b in top:
         if disp(b) not in text: out.append(f"相手の表記「{disp(b)}」が本文にない（そのまま入れる）")
@@ -233,16 +248,16 @@ def daily_issues(text, star, top):
     return out
 
 def make_daily():
-    star, top = daily_feature()
-    prompt = build_daily_prompt(star, top)
+    kind, star, top = daily_feature()
+    prompt = build_daily_prompt(kind, star, top)
     issues = ["未生成"]; soft = []; out = {"text": ""}
     tries = G["max_rewrite"] + 2
-    ctx = f"今日の相性ベスト3。主役は{star}、相手は" + "・".join(b for _s, _j, b in top)
+    ctx = f"今日の相性ベスト3（{pairs.KIND_NAME[kind]}）。主役は{star}、相手は" + "・".join(b for _s, _j, b in top)
     for attempt in range(tries):
         soft = []
         out = generate_json(prompt, role="writer"); text = out["text"]
         issues = check(text, FACTS_TEXT)
-        if not issues: issues = daily_issues(text, star, top)
+        if not issues: issues = daily_issues(kind, text, star, top)
         if not issues: issues = threads_format_issues(text, ask=True)
         suggestions = []
         if not issues: issues, suggestions = logic_check(text, ctx)
@@ -256,8 +271,8 @@ def make_daily():
         prompt += f"\n前回の出力に問題がありました。修正してください: {issues}"
     post = {"id": f"{now():%Y%m%d}-best-0", "kind": "threads", "stage": "daily", "idea": f"今日の相性ベスト3（主役は{star}）",
             "created": now().isoformat(), "issues": issues, "format": "best3", "scene": None,
-            "pairs": [{"a": star, "b": b, "score": sc} for sc, _j, b in top],
-            "text": out.get("text", ""), "topic": (S.get("threads_topics") or {}).get("zodiac", "")}
+            "pairs": [{"kind": kind, "a": star, "b": b, "score": sc} for sc, _j, b in top],
+            "text": out.get("text", ""), "topic": (S.get("threads_topics") or {}).get(kind, "")}
     if soft: post["style_notes"] = soft
     post["status"] = "rejected" if issues else "approved"
     save_post(post); print(post["id"], post["status"], post["issues"])
