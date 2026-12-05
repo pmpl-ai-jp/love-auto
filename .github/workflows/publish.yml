@@ -1,6 +1,8 @@
 name: publish
 on:
-  schedule: [{cron: '7,17,27,37,47,57 * * * *'}]    # 10分おき（GitHubの定時実行は飛ばされるため、回数を増やして取り戻す。混み合う毎時ちょうどは避ける）
+  schedule:
+    - cron: '10 22,3,12 * * *'    # 枠の10分後（7:10・12:10・21:10 JST）
+    - cron: '45 22,3,12 * * *'    # 定時が飛ばされた時用にもう1回（7:45・12:45・21:45 JST）
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: repo-write
