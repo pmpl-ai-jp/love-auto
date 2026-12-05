@@ -1,0 +1,22 @@
+name: publish
+on:
+  schedule: [{cron: '7,17,27,37,47,57 * * * *'}]    # 10分おき（GitHubの定時実行は飛ばされるため、回数を増やして取り戻す。混み合う毎時ちょうどは避ける）
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: repo-write
+jobs:
+  pub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements.txt
+      - run: python -m src.publish
+        env:
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+      - name: commit
+        run: |
+          git config user.name bot && git config user.email bot@users.noreply.github.com
+          git add -A && (git diff --cached --quiet || git commit -m "auto: $(date +%F-%H)") && git pull --rebase && git push
