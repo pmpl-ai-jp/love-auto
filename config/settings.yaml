@@ -2,7 +2,7 @@
 timezone: Asia/Tokyo
 # 最初は false。最初の数本を queue/ で読んで問題なければ true にする（false の間は、作るだけで公開しない）
 auto_publish: true
-threads_per_day: 3   # Threadsは1日3本（朝7時台・昼12時台・夜21時台）。時刻は src/publish.py の SLOTS
+threads_per_day: 3   # Threadsの本編は1日3本（12・18・21時台）。朝7時台に「今日の相性ベスト3」も1本出す。時刻は src/publish.py の SLOTS
 # Threadsのトピックタグ（種類ごと。空にするとタグなし）
 threads_topics:
   zodiac: "星座"
