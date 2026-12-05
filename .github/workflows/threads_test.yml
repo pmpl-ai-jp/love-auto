@@ -1,0 +1,22 @@
+name: threads-test
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: 'Threadsに投稿する文'
+        required: true
+        default: 'はじめまして。恋愛の相性を、星座・血液型・16タイプ診断で、やさしく楽しく読み解いていきます。占いは遊びの読み物として、気軽に楽しんでね。'
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install requests
+      - run: python -m src.threads_test
+        env:
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          TEXT: ${{ inputs.text }}
