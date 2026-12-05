@@ -1,8 +1,8 @@
 name: publish
 on:
   schedule:
-    - cron: '10 22,3,12 * * *'    # 枠の10分後（7:10・12:10・21:10 JST）
-    - cron: '45 22,3,12 * * *'    # 定時が飛ばされた時用にもう1回（7:45・12:45・21:45 JST）
+    - cron: '10 22,3,9,12 * * *'    # 枠の10分後（7:10・12:10・18:10・21:10 JST）
+    - cron: '45 22,3,9,12 * * *'    # 定時が飛ばされた時用にもう1回（7:45・12:45・18:45・21:45 JST）
   workflow_dispatch:
 permissions: { contents: write }
 concurrency: repo-write
