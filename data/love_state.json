@@ -1,30 +1,6 @@
 {
  "queue": [
   {
-   "id": "zodiac|射手座|魚座|0|0",
-   "kind": "zodiac",
-   "a": "射手座",
-   "b": "魚座",
-   "round": 0,
-   "cycle": 0
-  },
-  {
-   "id": "zodiac|蠍座|水瓶座|0|0",
-   "kind": "zodiac",
-   "a": "蠍座",
-   "b": "水瓶座",
-   "round": 0,
-   "cycle": 0
-  },
-  {
-   "id": "zodiac|乙女座|魚座|0|0",
-   "kind": "zodiac",
-   "a": "乙女座",
-   "b": "魚座",
-   "round": 0,
-   "cycle": 0
-  },
-  {
    "id": "zodiac|牡羊座|水瓶座|0|0",
    "kind": "zodiac",
    "a": "牡羊座",
@@ -531,5 +507,5 @@
  ],
  "seg": 1,
  "fails": {},
- "done": 12
+ "done": 15
 }
