@@ -191,8 +191,8 @@ def style_issues(text):
         out.append("「〜したいです」のような願望で終わる文がある。言い切る")
     return out
 
-# ---------------- 今日の相性ベスト3（朝の1本） ----------------
-DAILY_TAIL = "全体で200〜300字。行数は12行まで。やさしい話し言葉で、会話するような口調。括弧書きの補足は書かない。呼びかけは「あなた」にそろえ、「みなさん」「皆さん」は使わない。最後の問いかけの文は絵文字を付けず「？」で終える。URL、ハッシュタグ、他媒体への案内は書かない。JSON: {\"text\": \"...\"}"
+# ---------------- 今日の相性ランキング（朝の1本） ----------------
+DAILY_TAIL = "全体で250〜400字。行数は20行まで。やさしい話し言葉で、会話するような口調。括弧書きの補足は書かない。呼びかけは「あなた」にそろえ、「みなさん」「皆さん」は使わない。最後の問いかけの文は絵文字を付けず「？」で終える。URL、ハッシュタグ、他媒体への案内は書かない。JSON: {\"text\": \"...\"}"
 
 def current_main_kind():
     """本編が今どの種類の期間か。今日の本編が作られていればその種類、まだなら次に出す組み合わせの種類"""
@@ -206,29 +206,30 @@ def current_main_kind():
     return items[0]["kind"] if items else "zodiac"
 
 def daily_feature():
-    """今日の主役と、相性の良い相手ベスト3。16タイプの期間中は16タイプ、それ以外（星座・血液型の期間中）は星座で出す。
-    主役は立ち上げ日からの日数で順に回し、相手は pairs の固定の点数表から上位3つ"""
+    """今日の主役と、相性の良い順の相手全員（ランキング）。16タイプの期間中は16タイプ、それ以外（星座・血液型の期間中）は星座で出す。
+    主役は立ち上げ日からの日数で順に回し、相手は pairs の固定の点数表から全員を点数順に並べる"""
     from .common import launch_date
     kind = "mbti" if current_main_kind() == "mbti" else "zodiac"
     names = pairs.names(kind)
     star = names[(now().date() - launch_date()).days % len(names)]
     scored = sorted(((pairs.score(kind, star, b), j, b) for j, b in enumerate(names) if b != star), key=lambda x: (-x[0], x[1]))
-    return kind, star, scored[:3]
+    return kind, star, scored
 
 def build_daily_prompt(kind, star, top):
     disp = lambda x: pairs.display_name(kind, x)
     star_label = "主役のタイプ" if kind == "mbti" else "主役の星座"
+    ask_word = "あなたのタイプは何位だった？" if kind == "mbti" else "あなたの星座は何位だった？"
     kind_rule = "\n- 「MBTI」とは書かず、「16タイプ診断」「タイプ」と書く。タイプ名は、ここに書いた表記のまま使う" if kind == "mbti" else ""
-    lines = "\n".join(f"- ◎ {disp(b)} {sc}点 … の後に、その相手と今日やると良いことを15字ほどで一言" for sc, _j, b in top)
+    lines = "\n".join(f"{i}位 {disp(b)} {sc}点" for i, (sc, _j, b) in enumerate(top, 1))
     p = f"""あなたは、恋愛の相性を楽しく読み解くSNSアカウントの中の人です。人物像: {S["persona"]}
 想定読者: {S["reader"]}
-今日の相性ベスト3を書く。{star_label}は「{disp(star)}」で固定。相手は、相性の点数が高い順に次の3つ（点数は仕組みが決めた固定の値なので、変えない）:
+今日の相性ランキングを書く。{star_label}は「{disp(star)}」で固定。相手は全員で、相性の点数が高い順に次のとおり（点数は仕組みが決めた固定の値なので、変えない。順位も変えない）:
 {lines}
 形:
-- 1行目は「今日の相性ベスト3」に絵文字を添えてよい
+- 1行目は「今日の相性ランキング」に絵文字を添えてよい
 - 2行目は「主役は{disp(star)}」に絵文字を添えてよい
-- 空行のあと、相手3つを1行ずつ（上の形のまま。相手の表記と点数を変えない。一言コメントには絵文字を添えてよい）
-- 空行のあと、最後は読者が返信しやすい問いかけの一文で締める
+- 空行のあと、順位を1行ずつ全部書く（上の形のまま。相手の表記と点数と順位を変えない。1位の行の後ろにだけ、今日やると良いことを15字ほどで一言添えてよい）
+- 空行のあと、最後は「{ask_word}」の形で、読者が返信しやすい問いかけの一文で締める
 ルール:
 - 恋愛の相性だけを書く（友だち・仕事の相性は書かない）
 - 「かも」は使わない。一言コメントは「〜のがおすすめ」「〜に良い日」の形で言い切る
@@ -247,7 +248,7 @@ def daily_issues(kind, text, star, top):
         if disp(b) not in text: out.append(f"相手の表記「{disp(b)}」が本文にない（そのまま入れる）")
     got = sorted(int(m) for m in re.findall(r"([0-9０-９]{1,3})\s*点", text.replace("０", "0").replace("１", "1").replace("２", "2").replace("３", "3").replace("４", "4").replace("５", "5").replace("６", "6").replace("７", "7").replace("８", "8").replace("９", "9")))
     want = sorted(sc for sc, _j, _b in top)
-    if got != want: out.append(f"点数は指定の3つ（{want}）だけを、それぞれ1回ずつ書く。今は {got}")
+    if got != want: out.append(f"点数は指定の全部（{want}）だけを、それぞれ1回ずつ書く。今は {got}")
     for w in GENDER_WORDS:
         if w in text: out.append(f"性別を決めつける言葉「{w}」が入っている"); break
     return out
@@ -257,7 +258,7 @@ def make_daily():
     prompt = build_daily_prompt(kind, star, top)
     issues = ["未生成"]; soft = []; out = {"text": ""}
     tries = G["max_rewrite"] + 2
-    ctx = f"今日の相性ベスト3（{pairs.KIND_NAME[kind]}）。主役は{star}、相手は" + "・".join(b for _s, _j, b in top)
+    ctx = f"今日の相性ランキング（{pairs.KIND_NAME[kind]}）。主役は{star}、相手は全員"
     for attempt in range(tries):
         soft = []
         out = generate_json(prompt, role="writer"); text = out["text"]
@@ -274,8 +275,8 @@ def make_daily():
                 continue
             break
         prompt += f"\n前回の出力に問題がありました。修正してください: {issues}"
-    post = {"id": f"{now():%Y%m%d}-best-0", "kind": "threads", "stage": "daily", "idea": f"今日の相性ベスト3（主役は{star}）",
-            "created": now().isoformat(), "issues": issues, "format": "best3", "scene": None,
+    post = {"id": f"{now():%Y%m%d}-best-0", "kind": "threads", "stage": "daily", "idea": f"今日の相性ランキング（主役は{star}）",
+            "created": now().isoformat(), "issues": issues, "format": "ranking", "scene": None,
             "pairs": [{"kind": kind, "a": star, "b": b, "score": sc} for sc, _j, b in top],
             "text": out.get("text", ""), "topic": (S.get("threads_topics") or {}).get(kind, "")}
     if soft: post["style_notes"] = soft
@@ -323,7 +324,7 @@ def main():
     # 今日分でまだ無い番号だけ作る（遅れて動いた定時実行が、公開済みの投稿を上書きしないように）
     todo = [i for i in range(n) if not (q / f"{now():%Y%m%d}-threads-{i}.json").exists()]
     if not (q / f"{now():%Y%m%d}-best-0.json").exists():
-        try: make_daily()                            # 朝の「今日の相性ベスト3」。本編とは別に1本
+        try: make_daily()                            # 朝の「今日の相性ランキング」。本編とは別に1本
         except BudgetExceeded as e: print(e)
     if not todo: print(f"今日分はすでに{n}本あるため、作り直さない"); return
     print("立ち上げ期間中" if in_warmup() else "通常運用")
