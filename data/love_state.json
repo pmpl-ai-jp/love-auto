@@ -1,30 +1,6 @@
 {
  "queue": [
   {
-   "id": "zodiac|乙女座|天秤座|0|0",
-   "kind": "zodiac",
-   "a": "乙女座",
-   "b": "天秤座",
-   "round": 0,
-   "cycle": 0
-  },
-  {
-   "id": "zodiac|蟹座|水瓶座|0|0",
-   "kind": "zodiac",
-   "a": "蟹座",
-   "b": "水瓶座",
-   "round": 0,
-   "cycle": 0
-  },
-  {
-   "id": "zodiac|牡牛座|牡牛座|0|0",
-   "kind": "zodiac",
-   "a": "牡牛座",
-   "b": "牡牛座",
-   "round": 0,
-   "cycle": 0
-  },
-  {
    "id": "zodiac|天秤座|天秤座|0|0",
    "kind": "zodiac",
    "a": "天秤座",
@@ -47,9 +23,89 @@
    "b": "天秤座",
    "round": 0,
    "cycle": 0
+  },
+  {
+   "id": "blood|O型|AB型|0|0",
+   "kind": "blood",
+   "a": "O型",
+   "b": "AB型",
+   "round": 0,
+   "cycle": 0
+  },
+  {
+   "id": "blood|B型|AB型|0|0",
+   "kind": "blood",
+   "a": "B型",
+   "b": "AB型",
+   "round": 0,
+   "cycle": 0
+  },
+  {
+   "id": "blood|O型|O型|0|0",
+   "kind": "blood",
+   "a": "O型",
+   "b": "O型",
+   "round": 0,
+   "cycle": 0
+  },
+  {
+   "id": "blood|B型|O型|0|0",
+   "kind": "blood",
+   "a": "B型",
+   "b": "O型",
+   "round": 0,
+   "cycle": 0
+  },
+  {
+   "id": "blood|A型|O型|0|0",
+   "kind": "blood",
+   "a": "A型",
+   "b": "O型",
+   "round": 0,
+   "cycle": 0
+  },
+  {
+   "id": "blood|A型|AB型|0|0",
+   "kind": "blood",
+   "a": "A型",
+   "b": "AB型",
+   "round": 0,
+   "cycle": 0
+  },
+  {
+   "id": "blood|A型|A型|0|0",
+   "kind": "blood",
+   "a": "A型",
+   "b": "A型",
+   "round": 0,
+   "cycle": 0
+  },
+  {
+   "id": "blood|B型|B型|0|0",
+   "kind": "blood",
+   "a": "B型",
+   "b": "B型",
+   "round": 0,
+   "cycle": 0
+  },
+  {
+   "id": "blood|A型|B型|0|0",
+   "kind": "blood",
+   "a": "A型",
+   "b": "B型",
+   "round": 0,
+   "cycle": 0
+  },
+  {
+   "id": "blood|AB型|AB型|0|0",
+   "kind": "blood",
+   "a": "AB型",
+   "b": "AB型",
+   "round": 0,
+   "cycle": 0
   }
  ],
- "seg": 1,
+ "seg": 2,
  "fails": {},
- "done": 72
+ "done": 75
 }

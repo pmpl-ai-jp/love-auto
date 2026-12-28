@@ -20,5 +20,13 @@
   "topic": "星座",
   "status": "published",
   "published_id": "18071565062630528",
-  "published_at": "2026-12-28T21:28:16.523572+09:00"
+  "published_at": "2026-12-28T21:28:16.523572+09:00",
+  "metrics": {
+    "views": 413,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0
+  },
+  "score": 0.0
 }
