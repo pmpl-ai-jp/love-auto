@@ -211,11 +211,13 @@ def daily_feature():
     from .common import launch_date
     kind = "mbti" if current_main_kind() == "mbti" else "zodiac"
     names = pairs.names(kind)
-    star = names[(now().date() - launch_date()).days % len(names)]
+    idx = (now().date() - launch_date()).days % len(names)
+    star = names[idx]
+    next_star = names[(idx + 1) % len(names)]
     scored = sorted(((pairs.score(kind, star, b), j, b) for j, b in enumerate(names) if b != star), key=lambda x: (-x[0], x[1]))
-    return kind, star, scored
+    return kind, star, scored, next_star
 
-def build_daily_prompt(kind, star, top):
+def build_daily_prompt(kind, star, top, next_star):
     disp = lambda x: pairs.display_name(kind, x)
     star_label = "主役のタイプ" if kind == "mbti" else "主役の星座"
     ask_word = "あなたのタイプは何位だった？" if kind == "mbti" else "あなたの星座は何位だった？"
@@ -229,7 +231,8 @@ def build_daily_prompt(kind, star, top):
 - 1行目は「今日の相性ランキング」に絵文字を添えてよい
 - 2行目は「主役は{disp(star)}」に絵文字を添えてよい
 - 空行のあと、順位を1行ずつ全部書く（上の形のまま。相手の表記と点数と順位を変えない。1位の行の後ろにだけ、今日やると良いことを15字ほどで一言添えてよい）
-- 空行のあと、最後は「{ask_word}」の形で、読者が返信しやすい問いかけの一文で締める
+- 空行のあと、「明日は{disp(next_star)}が主役です」の形で、明日の主役を予告する一文を書く
+- 最後は「{ask_word}」の形で、読者が返信しやすい問いかけの一文で締める
 ルール:
 - 恋愛の相性だけを書く（友だち・仕事の相性は書かない）
 - 「かも」は使わない。一言コメントは「〜のがおすすめ」「〜に良い日」の形で言い切る
@@ -244,6 +247,7 @@ def daily_issues(kind, text, star, top):
     out = []
     disp = lambda x: pairs.display_name(kind, x)
     if disp(star) not in text: out.append(f"主役の表記「{disp(star)}」が本文にない（そのまま入れる）")
+    if "明日" not in text: out.append("明日の主役の予告（「明日は〜が主役です」）が本文にない")
     for sc, _j, b in top:
         if disp(b) not in text: out.append(f"相手の表記「{disp(b)}」が本文にない（そのまま入れる）")
     got = sorted(int(m) for m in re.findall(r"([0-9０-９]{1,3})\s*点", text.replace("０", "0").replace("１", "1").replace("２", "2").replace("３", "3").replace("４", "4").replace("５", "5").replace("６", "6").replace("７", "7").replace("８", "8").replace("９", "9")))
@@ -254,8 +258,8 @@ def daily_issues(kind, text, star, top):
     return out
 
 def make_daily():
-    kind, star, top = daily_feature()
-    prompt = build_daily_prompt(kind, star, top)
+    kind, star, top, next_star = daily_feature()
+    prompt = build_daily_prompt(kind, star, top, next_star)
     issues = ["未生成"]; soft = []; out = {"text": ""}
     tries = G["max_rewrite"] + 2
     ctx = f"今日の相性ランキング（{pairs.KIND_NAME[kind]}）。主役は{star}、相手は全員"
