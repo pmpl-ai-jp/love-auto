@@ -20,5 +20,13 @@
   "topic": "血液型",
   "status": "published",
   "published_id": "17913894960333369",
-  "published_at": "2026-12-31T21:27:56.449106+09:00"
+  "published_at": "2026-12-31T21:27:56.449106+09:00",
+  "metrics": {
+    "views": 28,
+    "likes": 0,
+    "replies": 0,
+    "reposts": 0,
+    "quotes": 0
+  },
+  "score": 0.0
 }
